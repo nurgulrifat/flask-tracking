@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Мои посылки</h3>
+{% if packages %}
+  <div class="list-group">
+    {% for p in packages %}
+      <a href="{{ url_for('package_detail', pkg_id=p.id) }}" class="list-group-item list-group-item-action">
+        <div class="d-flex w-100 justify-content-between">
+          <h5 class="mb-1">{{ p.title }}</h5>
+          <small>{{ p.created_at }}</small>
+        </div>
+        <p class="mb-1">Трек: {{ p.tracking_code }}</p>
+        <small>Статус: {{ p.status }}</small>
+      </a>
+    {% endfor %}
+  </div>
+{% else %}
+  <p>Посылок нет. <a href="{{ url_for('add_package') }}">Добавить первую</a></p>
+{% endif %}
+{% endblock %}

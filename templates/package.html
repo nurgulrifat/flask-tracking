@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>{{ pkg.title }}</h3>
+<ul class="list-group">
+  <li class="list-group-item"><strong>Трек-код:</strong> {{ pkg.tracking_code }}</li>
+  <li class="list-group-item"><strong>Статус:</strong> {{ pkg.status }}</li>
+  <li class="list-group-item"><strong>Добавлено:</strong> {{ pkg.created_at }}</li>
+</ul>
+<a class="btn btn-secondary mt-3" href="{{ url_for('index') }}">Назад</a>
+{% endblock %}
