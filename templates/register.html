@@ -1,15 +1,18 @@
 {% extends "base.html" %}
+
+{% block title %}Регистрация{% endblock %}
+
 {% block content %}
-<h3>Регистрация</h3>
-<form method="post">
-  <div class="mb-3">
-    <label class="form-label">Номер телефона</label>
-    <input class="form-control" name="phone" required>
-  </div>
-  <div class="mb-3">
-    <label class="form-label">Пароль</label>
-    <input type="password" class="form-control" name="password" required>
-  </div>
-  <button class="btn btn-primary" type="submit">Зарегистрироваться</button>
-</form>
+  <h2>Регистрация</h2>
+  <form method="post" class="mt-3">
+    <div class="mb-3">
+      <label class="form-label">Номер телефона</label>
+      <input type="text" name="phone" class="form-control" required>
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Пароль</label>
+      <input type="password" name="password" class="form-control" required>
+    </div>
+    <button type="submit" class="btn btn-primary">Зарегистрироваться</button>
+  </form>
 {% endblock %}

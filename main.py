@@ -36,7 +36,7 @@ def get_db_conn():
 
 init_db()
 
-# --- Auth routes (very simple) ---
+# --- Регистрация ---
 @app.route("/register", methods=["GET", "POST"])
 def register():
     if request.method == "POST":
@@ -59,6 +59,7 @@ def register():
             conn.close()
     return render_template("register.html")
 
+# --- Вход ---
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
@@ -77,13 +78,14 @@ def login():
             return redirect(url_for("login"))
     return render_template("login.html")
 
+# --- Выход ---
 @app.route("/logout")
 def logout():
     session.clear()
     flash("Вы вышли.")
     return redirect(url_for("index"))
 
-# --- Packages ---
+# --- Главная страница ---
 @app.route("/")
 def index():
     user_id = session.get("user_id")
@@ -95,6 +97,7 @@ def index():
     conn.close()
     return render_template("index.html", packages=pkgs)
 
+# --- Добавление посылки ---
 @app.route("/add", methods=["GET", "POST"])
 def add_package():
     if "user_id" not in session:
@@ -102,31 +105,51 @@ def add_package():
         return redirect(url_for("login"))
     if request.method == "POST":
         title = request.form.get("title")
-        tracking = request.form.get("tracking")
-        status = request.form.get("status")
-        if not (title and tracking and status):
+        tracking_code = request.form.get("tracking_code")
+        if not (title and tracking_code):
             flash("Заполните все поля.")
             return redirect(url_for("add_package"))
         conn = get_db_conn()
-        conn.execute("INSERT INTO packages (user_id, title, tracking_code, status) VALUES (?, ?, ?, ?)",
-                     (session["user_id"], title, tracking, status))
+        conn.execute(
+            "INSERT INTO packages (user_id, title, tracking_code, status) VALUES (?, ?, ?, ?)",
+            (session["user_id"], title, tracking_code, "В обработке")
+        )
         conn.commit()
         conn.close()
         flash("Посылка добавлена.")
-        return redirect(url_for("index"))
+        return redirect(url_for("dashboard"))
     return render_template("add.html")
 
-@app.route("/package/<int:pkg_id>")
-def package_detail(pkg_id):
+# --- Удаление посылки ---
+@app.route("/delete/<int:pkg_id>", methods=["POST"])
+def delete_package(pkg_id):
     if "user_id" not in session:
         flash("Пожалуйста, войдите.")
         return redirect(url_for("login"))
+
     conn = get_db_conn()
-    pkg = conn.execute("SELECT * FROM packages WHERE id = ? AND user_id = ?", (pkg_id, session["user_id"])).fetchone()
+    conn.execute("DELETE FROM packages WHERE id = ? AND user_id = ?", (pkg_id, session["user_id"]))
+    conn.commit()
     conn.close()
-    if not pkg:
-        flash("Посылка не найдена.")
-        return redirect(url_for("index"))
-    return render_template("package.html", pkg=pkg)
+
+    flash("Посылка удалена.")
+    return redirect(url_for("dashboard"))
+
+# --- Кабинет (все посылки) ---
+@app.route("/dashboard")
+def dashboard():
+    if "user_id" not in session:
+        flash("Пожалуйста, войдите.")
+        return redirect(url_for("login"))
+
+    conn = get_db_conn()
+    packages = conn.execute(
+        "SELECT * FROM packages WHERE user_id = ? ORDER BY created_at DESC",
+        (session["user_id"],)
+    ).fetchall()
+    conn.close()
+
+    return render_template("dashboard.html", packages=packages)
 
 if __name__ == "__main__":
+    app.run(debug=True)
